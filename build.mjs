@@ -1,0 +1,14 @@
+import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
+import {fileURLToPath} from "node:url";
+import {resolve,dirname} from "node:path";
+const dir=dirname(fileURLToPath(import.meta.url));
+const read=(name)=>readFileSync(resolve(dir,name),"utf8");
+const encoded=(name,type)=>"data:"+type+";base64,"+readFileSync(resolve(dir,name)).toString("base64");
+let html=read("index.html"),css=read("style.css");
+for(const asset of ["garden.webp","pets.webp","decor.webp"])css=css.replaceAll("assets/"+asset,encoded("assets/"+asset,"image/webp"));
+html=html.replace('<link rel="stylesheet" href="style.css">',()=>"<style>\n"+css+"\n</style>");
+html=html.replace('src="assets/garden-ambience.mp3"','src="'+encoded("assets/garden-ambience.mp3","audio/mpeg")+'"');
+for(const script of ["game-core.js","app.js"])html=html.replace('<script src="'+script+'"></script>',()=>"<script>\n"+read(script).replace(/<\/script/gi,"<\\/script")+"\n</script>");
+const dist=resolve(dir,"dist");mkdirSync(dist,{recursive:true});
+writeFileSync(resolve(dist,"Pequeno_Santuario_v0.2.html"),html);
+console.log("Built dist/Pequeno_Santuario_v0.2.html");
